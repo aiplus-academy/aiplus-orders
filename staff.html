@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم — نظام الطلبات</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d2b2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d2b2a;--teal:#0f766e;--lime:#c8ff2e;--sand:#f6f4ee;--muted:#5a6b69;--line:#e2e0d6;--shadow:0 18px 40px -24px rgba(13,43,42,.45);--r:14px;--pad:clamp(14px,4vw,24px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7}
+.wrap{max-width:900px;margin:0 auto;padding-inline:var(--pad)}
+header{position:sticky;top:0;z-index:10;background:rgba(246,244,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-weight:700;font-size:15px}
+main{padding-block:clamp(20px,5vw,36px)}
+h1{font-size:clamp(20px,4.4vw,26px);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,4vw,24px);box-shadow:var(--shadow)}
+.field{display:grid;gap:6px;margin-bottom:14px;min-width:0}
+label{font-size:14px;font-weight:600}
+input{font:inherit;width:100%;min-width:0;padding:11px 14px;border:1.5px solid #d8ded8;border-radius:11px;background:#fbfbf8;color:var(--ink)}
+input:focus{outline:3px solid #b7e6df;outline-offset:1px;border-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:inherit;font-weight:600;border:0;cursor:pointer;background:var(--teal);color:#fff}
+.btn:hover{background:#0b5f59}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid #cfd6cf}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:11px;font-size:14px;display:none}
+.msg.ok{display:block;background:#e6f4f1;color:#0b5f59}
+.msg.err{display:block;background:#fdeaea;color:#a12a2a}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.order{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.order h3{margin:0 0 4px;font-size:16px}
+.order .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.order p{margin:8px 0 12px;font-size:15px}
+.order .acts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.chip.new{background:#fff4d6;color:#8a6100}
+.chip.done{background:#e6f4f1;color:#0b5f59}
+.chip.cancelled{background:#f2f2f0;color:#6a6a6a}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark">AI+</span> لوحة التحكم</div>
+    <button class="btn btn-ghost btn-sm" id="logout" hidden>خروج</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- الدخول -->
+  <section id="login-view">
+    <h1>دخول الموظفين</h1>
+    <p class="sub">الشاشة دي لصاحب الموقع فقط. الطلبات مش ظاهرة لأي زائر.</p>
+    <form class="card" id="login-form">
+      <div class="field">
+        <label for="token">كود الدخول</label>
+        <input id="token" type="password" autocomplete="current-password" required placeholder="كود الدخول">
+      </div>
+      <button class="btn" type="submit">دخول</button>
+      <div class="msg" id="login-msg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- الطلبات -->
+  <section id="dash-view" hidden>
+    <h1>الطلبات</h1>
+    <p class="sub">كل طلب داخل من الفورم، وحالته بتتغير من هنا.</p>
+    <div class="filters" id="filters">
+      <button data-f="all" aria-pressed="true">الكل</button>
+      <button data-f="new" aria-pressed="false">جديد</button>
+      <button data-f="done" aria-pressed="false">تم</button>
+      <button data-f="cancelled" aria-pressed="false">ملغي</button>
+    </div>
+    <div id="orders"></div>
+  </section>
+</main>
+
+<script>
+const API = "/api/orders";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (iso) => new Date(iso).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const LABEL = { new:"جديد", done:"تم", cancelled:"ملغي" };
+
+let token = sessionStorage.getItem("staff_token") || "";
+let all = [], filter = "all";
+
+function authHeaders() { return { "Authorization": "Bearer " + token, "Content-Type": "application/json" }; }
+
+function showDash(on) {
+  $("#login-view").hidden = on;
+  $("#dash-view").hidden = !on;
+  $("#logout").hidden = !on;
+}
+
+$("#login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  token = $("#token").value.trim();
+  const msg = $("#login-msg");
+  try {
+    const res = await fetch(API, { headers: authHeaders() });
+    if (res.status === 401) { msg.className = "msg err"; msg.textContent = "كود الدخول غلط."; return; }
+    if (!res.ok) throw new Error(await res.text());
+    sessionStorage.setItem("staff_token", token);
+    showDash(true);
+    all = (await res.json()).orders || [];
+    render();
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = "مش قادر يدخل دلوقتي."; console.error(err);
+  }
+});
+
+$("#logout").onclick = () => { sessionStorage.removeItem("staff_token"); token = ""; showDash(false); };
+
+function render() {
+  const list = all.filter(o => filter === "all" || o.status === filter);
+  const box = $("#orders");
+  if (!list.length) { box.innerHTML = '<p class="empty">مفيش طلبات في القسم ده.</p>'; return; }
+  box.innerHTML = list.map(o => `
+    <article class="order">
+      <h3>${esc(o.name)} <span class="chip ${esc(o.status)}">${LABEL[o.status] || esc(o.status)}</span></h3>
+      <div class="meta"><span dir="ltr">${esc(o.phone)}</span><span>${fmt(o.created_at)}</span></div>
+      <p>${esc(o.item)}${o.notes ? " — " + esc(o.notes) : ""}</p>
+      <div class="acts">
+        ${o.status !== "done" ? `<button class="btn btn-sm" data-id="${esc(o.id)}" data-to="done">تم</button>` : ""}
+        ${o.status !== "cancelled" ? `<button class="btn btn-sm btn-ghost" data-id="${esc(o.id)}" data-to="cancelled">ملغي</button>` : ""}
+      </div>
+    </article>`).join("");
+  box.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => setStatus(b.dataset.id, b.dataset.to));
+}
+
+async function setStatus(id, status) {
+  const res = await fetch(API, { method: "PATCH", headers: authHeaders(), body: JSON.stringify({ id, status }) });
+  if (res.status === 401) { showDash(false); return; }
+  if (!res.ok) { console.error(await res.text()); return; }
+  const data = await res.json();
+  all = all.map(o => o.id === id ? (data.order || o) : o);
+  render();
+}
+
+$("#filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-f]");
+  if (!b) return;
+  filter = b.dataset.f;
+  $("#filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  render();
+});
+
+// استرجاع الجلسة لو التوكن موجود
+if (token) {
+  fetch(API, { headers: authHeaders() }).then(r => {
+    if (r.ok) { showDash(true); return r.json(); }
+    sessionStorage.removeItem("staff_token"); token = "";
+  }).then(d => { if (d) { all = d.orders || []; render(); } }).catch(() => {});
+}
+</script>
+</body>
+</html>
