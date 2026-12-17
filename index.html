@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام الطلبات — أكاديمية AI+</title>
+<meta name="description" content="نظام طلبات كامل: فورم للعميل، داتابيز، وشاشة متابعة. مبني بأقل أدوات ممكنة.">
+<meta name="theme-color" content="#0d2b2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d2b2a;--teal:#0f766e;--lime:#c8ff2e;--sand:#f6f4ee;--white:#fff;
+  --muted:#5a6b69;--line:#e2e0d6;--shadow:0 18px 40px -24px rgba(13,43,42,.45);
+  --r:14px;--pad:clamp(14px,4vw,24px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding-inline:var(--pad)}
+header{position:sticky;top:0;z-index:10;background:rgba(246,244,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-weight:700;font-size:15px}
+.tabs{display:flex;gap:6px;background:#eae7dd;border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 2px 6px rgba(13,43,42,.12)}
+main{padding-block:clamp(20px,5vw,36px)}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.35;margin:0 0 8px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,4vw,24px);box-shadow:var(--shadow)}
+.field{display:grid;gap:6px;margin-bottom:14px;min-width:0}
+label{font-size:14px;font-weight:600}
+input,textarea{font:inherit;width:100%;min-width:0;padding:11px 14px;border:1.5px solid #d8ded8;border-radius:11px;background:#fbfbf8;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid #b7e6df;outline-offset:1px;border-color:var(--teal)}
+textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:inherit;font-weight:600;border:0;cursor:pointer;background:var(--teal);color:#fff;transition:background .15s}
+.btn:hover{background:#0b5f59}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid #cfd6cf}
+.btn-sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:999px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:11px;font-size:15px;display:none}
+.msg.ok{display:block;background:#e6f4f1;color:#0b5f59}
+.msg.err{display:block;background:#fdeaea;color:#a12a2a}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.order{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.order h3{margin:0 0 4px;font-size:16px}
+.order .meta{color:var(--muted);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+.order p{margin:8px 0 12px;font-size:15px}
+.order .acts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.chip.new{background:#fff4d6;color:#8a6100}
+.chip.done{background:#e6f4f1;color:#0b5f59}
+.chip.cancelled{background:#f2f2f0;color:#6a6a6a}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:15px}
+.hint{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark">AI+</span> نظام الطلبات</div>
+    <div class="tabs" role="tablist" aria-label="أقسام النظام">
+      <button id="tab-new" role="tab" aria-selected="true" aria-controls="view-new">اطلب</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- شاشة العميل -->
+  <section id="view-new" role="tabpanel" aria-labelledby="tab-new">
+    <h1>اطلب في دقيقة</h1>
+    <p class="sub">اكتب اسمك ورقمك واللي محتاجه، وهنرجعلك على نفس الرقم.</p>
+    <form id="order-form" class="card" novalidate>
+      <div class="field">
+        <label for="name">الاسم</label>
+        <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="اسمك الكامل">
+      </div>
+      <div class="field">
+        <label for="phone">رقم الموبايل</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label for="item">اللي محتاجه</label>
+        <input id="item" name="item" required minlength="2" maxlength="200" placeholder="مثال: صفحة حجز للعيادة">
+      </div>
+      <div class="field">
+        <label for="notes">ملاحظات (اختياري)</label>
+        <textarea id="notes" name="notes" maxlength="500" placeholder="أي تفاصيل تساعدنا"></textarea>
+      </div>
+      <div style="position:absolute;left:-9999px" aria-hidden="true">
+        <label for="website">موقعك</label>
+        <input id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn" type="submit" id="submit-btn">ابعت الطلب</button>
+      <div class="msg" id="form-msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+</main>
+
+<script>
+/* ===== الاتصال =====
+   الفورم بيبعت لـ/api/orders بس. مفيش أي مفتاح في الصفحة. */
+const API = "/api/orders";
+const HEADERS = { "Content-Type": "application/json" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+};
+
+/* ===== إرسال طلب ===== */
+$("#order-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#form-msg");
+  const body = {
+    name: $("#name").value.trim(),
+    phone: $("#phone").value.trim(),
+    item: $("#item").value.trim(),
+    notes: $("#notes").value.trim(),
+    website: $("#website") ? $("#website").value.trim() : ""
+  };
+  if (body.name.length < 2 || body.item.length < 2) {
+    msg.className = "msg err"; msg.textContent = "اكتب الاسم واللي محتاجه."; return;
+  }
+  if (!/^[0-9+\s-]{8,20}$/.test(body.phone)) {
+    msg.className = "msg err"; msg.textContent = "رقم الموبايل مش مظبوط."; return;
+  }
+  const btn = $("#submit-btn");
+  btn.disabled = true; btn.textContent = "بيتبعت…";
+  try {
+    const res = await fetch(API, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(await res.text());
+    msg.className = "msg ok";
+    msg.textContent = "وصلنا طلبك ✓ هنكلمك على " + body.phone;
+    $("#order-form").reset();
+  } catch (err) {
+    msg.className = "msg err";
+    msg.textContent = "الطلب مابعتش. جرّب تاني.";
+    console.error(err);
+  } finally {
+    btn.disabled = false; btn.textContent = "ابعت الطلب";
+  }
+});
+
+</script>
+</body>
+</html>
